@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="PDF Comparison Tool — Compare two PDF versions side-by-side and instantly identify added, removed, and modified content." />
+  <title>PDF Comparison Tool</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     VIEW 1 — UPLOAD
+═══════════════════════════════════════════ -->
+<section id="view-upload" class="view active">
+  <div class="bg-mesh" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="upload-header">
+    <div class="logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect width="28" height="28" rx="8" fill="url(#lg1)"/>
+        <path d="M7 8h8M7 12h12M7 16h10M7 20h6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M18 17l3 3-3 3" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M21 20H17" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="lg1" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#6366f1"/>
+            <stop offset="1" stop-color="#8b5cf6"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span>PDF Comparison Tool</span>
+    </div>
+  </header>
+
+  <!-- Main upload area -->
+  <main class="upload-main">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-badge">College Project Tool</div>
+      <h1>Compare PDFs <span class="gradient-text">Side by Side</span></h1>
+      <p>Upload two PDF versions and instantly identify every addition, deletion, and modification between them — page by page.</p>
+    </div>
+
+    <!-- Upload Zones -->
+    <div class="upload-zones">
+
+      <!-- Old PDF Zone -->
+      <div class="upload-zone" id="zone-old" role="button" tabindex="0" aria-label="Upload Old PDF">
+        <input type="file" id="file-old" accept=".pdf" class="file-input" aria-label="Select old PDF file" />
+        <div class="zone-content">
+          <div class="zone-icon" id="zone-old-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="12" y1="18" x2="12" y2="12"/>
+              <line x1="9" y1="15" x2="15" y2="15"/>
+            </svg>
+          </div>
+          <h3>Old PDF <span class="version-tag version-old">Version 1</span></h3>
+          <p class="zone-hint">Drag &amp; drop or click to upload</p>
+          <span class="zone-file-name" id="old-file-name">No file selected</span>
+        </div>
+      </div>
+
+      <!-- VS Divider -->
+      <div class="vs-divider" aria-hidden="true">
+        <div class="vs-line"></div>
+        <span>VS</span>
+        <div class="vs-line"></div>
+      </div>
+
+      <!-- New PDF Zone -->
+      <div class="upload-zone" id="zone-new" role="button" tabindex="0" aria-label="Upload New PDF">
+        <input type="file" id="file-new" accept=".pdf" class="file-input" aria-label="Select new PDF file" />
+        <div class="zone-content">
+          <div class="zone-icon" id="zone-new-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="12" y1="18" x2="12" y2="12"/>
+              <line x1="9" y1="15" x2="15" y2="15"/>
+            </svg>
+          </div>
+          <h3>New PDF <span class="version-tag version-new">Version 2</span></h3>
+          <p class="zone-hint">Drag &amp; drop or click to upload</p>
+          <span class="zone-file-name" id="new-file-name">No file selected</span>
+        </div>
+      </div>
+
+    </div><!-- /upload-zones -->
+
+    <!-- Colour legend -->
+    <div class="diff-legend" role="list" aria-label="Difference legend">
+      <div class="legend-item added" role="listitem">
+        <span class="legend-dot" aria-hidden="true"></span> Added Content
+      </div>
+      <div class="legend-item removed" role="listitem">
+        <span class="legend-dot" aria-hidden="true"></span> Removed Content
+      </div>
+      <div class="legend-item modified" role="listitem">
+        <span class="legend-dot" aria-hidden="true"></span> Modified Content
+      </div>
+      <div class="legend-item equal" role="listitem">
+        <span class="legend-dot" aria-hidden="true"></span> Unchanged
+      </div>
+    </div>
+
+    <!-- Error message -->
+    <p class="error-msg hidden" id="error-msg" role="alert" aria-live="assertive"></p>
+
+    <!-- Compare button -->
+    <button id="btn-compare" class="btn-compare" disabled aria-disabled="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/>
+        <path d="M6 21V9a9 9 0 0 0 9 9"/>
+      </svg>
+      Compare PDFs
+    </button>
+
+  </main>
+</section><!-- /view-upload -->
+
+
+<!-- ═══════════════════════════════════════════
+     VIEW 2 — PROCESSING
+═══════════════════════════════════════════ -->
+<section id="view-processing" class="view" aria-live="polite" aria-label="Processing PDFs">
+  <div class="processing-bg" aria-hidden="true"></div>
+  <div class="processing-container">
+
+    <!-- Spinner -->
+    <div class="spinner-wrapper" aria-hidden="true">
+      <div class="spinner-ring"></div>
+      <span class="spinner-emoji">📄</span>
+    </div>
+
+    <h2>Analyzing PDFs</h2>
+    <p id="processing-status" class="processing-status">Initializing...</p>
+
+    <!-- Progress steps -->
+    <div class="progress-steps" role="list">
+      <div class="proc-step" id="step-load" role="listitem">
+        <span class="step-indicator" aria-hidden="true"></span>
+        <span class="step-text">Loading PDF documents</span>
+      </div>
+      <div class="proc-step" id="step-extract" role="listitem">
+        <span class="step-indicator" aria-hidden="true"></span>
+        <span class="step-text">Extracting text content</span>
+      </div>
+      <div class="proc-step" id="step-compare" role="listitem">
+        <span class="step-indicator" aria-hidden="true"></span>
+        <span class="step-text">Comparing pages</span>
+      </div>
+      <div class="proc-step" id="step-render" role="listitem">
+        <span class="step-indicator" aria-hidden="true"></span>
+        <span class="step-text">Generating results</span>
+      </div>
+    </div>
+
+  </div>
+</section><!-- /view-processing -->
+
+
+<!-- ═══════════════════════════════════════════
+     VIEW 3 — COMPARISON
+═══════════════════════════════════════════ -->
+<section id="view-comparison" class="view" aria-label="Comparison results">
+
+  <!-- Sticky Header -->
+  <header class="comp-header" id="comp-header">
+
+    <!-- Top bar -->
+    <div class="comp-header-top">
+      <button class="btn-back" id="btn-new-comparison" aria-label="Start a new comparison">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        New Comparison
+      </button>
+      <h1 class="comp-title">PDF Comparison Results</h1>
+      <button class="btn-download" id="btn-download-report" aria-label="Download comparison report">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download Report
+      </button>
+    </div>
+
+    <!-- Summary stats bar -->
+    <div class="summary-stats" role="region" aria-label="Comparison summary">
+
+      <!-- Similarity ring card -->
+      <div class="stat-card similarity-card" id="similarity-card">
+        <div class="similarity-ring-wrap">
+          <svg class="similarity-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="ring-bg" cx="50" cy="50" r="40"/>
+            <circle class="ring-fill" id="ring-fill" cx="50" cy="50" r="40"/>
+          </svg>
+          <span class="similarity-pct" id="stat-similarity" aria-label="Similarity percentage">0%</span>
+        </div>
+        <div class="stat-text">
+          <span class="stat-main-label">Similarity</span>
+          <span class="stat-sub" id="stat-similarity-label">Overall match</span>
+        </div>
+      </div>
+
+      <!-- Added -->
+      <div class="stat-card added-card" aria-label="Added segments">
+        <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span class="stat-num added-num" id="stat-added">0</span>
+        <span class="stat-label">Added</span>
+      </div>
+
+      <!-- Removed -->
+      <div class="stat-card removed-card" aria-label="Removed segments">
+        <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span class="stat-num removed-num" id="stat-removed">0</span>
+        <span class="stat-label">Removed</span>
+      </div>
+
+      <!-- Modified -->
+      <div class="stat-card modified-card" aria-label="Modified segments">
+        <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        <span class="stat-num modified-num" id="stat-modified">0</span>
+        <span class="stat-label">Modified</span>
+      </div>
+
+      <!-- Total pages -->
+      <div class="stat-card pages-card" aria-label="Total pages">
+        <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span class="stat-num pages-num" id="stat-pages">0</span>
+        <span class="stat-label">Pages</span>
+      </div>
+
+    </div><!-- /summary-stats -->
+
+    <!-- Controls row -->
+    <div class="comp-controls">
+
+      <!-- Page navigation -->
+      <div class="page-nav" role="navigation" aria-label="Page navigation">
+        <button class="nav-btn" id="btn-prev-page" disabled aria-label="Previous page">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="page-info">
+          Page
+          <input type="number" id="page-input" value="1" min="1" aria-label="Current page number" />
+          of <strong id="total-pages-display">—</strong>
+        </span>
+        <button class="nav-btn" id="btn-next-page" aria-label="Next page">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <!-- Page similarity badge -->
+      <div class="page-sim-badge" id="page-sim-badge" aria-live="polite">
+        Page Similarity: <strong id="page-sim-value">—</strong>
+      </div>
+
+      <!-- View mode toggle -->
+      <div class="view-toggle-group" role="group" aria-label="View mode">
+        <button class="view-toggle-btn active" id="btn-text-mode" data-mode="text" aria-pressed="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+          Text View
+        </button>
+        <button class="view-toggle-btn" id="btn-canvas-mode" data-mode="canvas" aria-pressed="false">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          PDF View
+        </button>
+      </div>
+
+    </div><!-- /comp-controls -->
+
+  </header><!-- /comp-header -->
+
+  <!-- ── Comparison Panels ── -->
+  <div class="panels-container" id="panels-container">
+
+    <!-- OLD PDF Panel -->
+    <div class="panel panel-old" id="panel-old">
+      <div class="panel-header panel-header-old">
+        <div class="panel-label">
+          <span class="label-dot dot-old" aria-hidden="true"></span>
+          Version 1 &mdash; Old PDF
+        </div>
+        <span class="panel-filename" id="old-filename" title="">—</span>
+      </div>
+      <div class="panel-body" id="old-panel-body" tabindex="0">
+        <div class="diff-content" id="old-text-content"></div>
+        <div class="canvas-content hidden" id="old-canvas-wrapper">
+          <canvas id="canvas-old" aria-label="Old PDF page render"></canvas>
+        </div>
+        <div class="no-page-msg hidden" id="old-no-page">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <p>This page does not exist in the Old PDF</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="panel-divider" aria-hidden="true"></div>
+
+    <!-- NEW PDF Panel -->
+    <div class="panel panel-new" id="panel-new">
+      <div class="panel-header panel-header-new">
+        <div class="panel-label">
+          <span class="label-dot dot-new" aria-hidden="true"></span>
+          Version 2 &mdash; New PDF
+        </div>
+        <span class="panel-filename" id="new-filename" title="">—</span>
+      </div>
+      <div class="panel-body" id="new-panel-body" tabindex="0">
+        <div class="diff-content" id="new-text-content"></div>
+        <div class="canvas-content hidden" id="new-canvas-wrapper">
+          <canvas id="canvas-new" aria-label="New PDF page render"></canvas>
+        </div>
+        <div class="no-page-msg hidden" id="new-no-page">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <p>This page does not exist in the New PDF</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /panels-container -->
+
+  <!-- ── Page-by-Page Breakdown Table ── -->
+  <div class="breakdown-section">
+    <button class="breakdown-toggle" id="breakdown-toggle" aria-expanded="true" aria-controls="breakdown-body">
+      <span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Page-by-Page Breakdown
+      </span>
+      <svg class="toggle-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+    <div class="breakdown-body" id="breakdown-body">
+      <div class="table-wrap">
+        <table class="page-table" id="page-table" aria-label="Page-by-page comparison breakdown">
+          <thead>
+            <tr>
+              <th scope="col">Page</th>
+              <th scope="col">Similarity</th>
+              <th scope="col">Added</th>
+              <th scope="col">Removed</th>
+              <th scope="col">Modified</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody id="page-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</section><!-- /view-comparison -->
+
+
+<!-- ════════════════════════════════
+     SCRIPTS
+════════════════════════════════ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/diff_match_patch/20121119/diff_match_patch.js"></script>
+<script src="js/pdf-extractor.js"></script>
+<script src="js/comparator.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/report.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
